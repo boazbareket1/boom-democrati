@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "boom": {
+      "settings": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
+      },
+      "schedule": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
+      },
+      "adminEmails": {
+        ".write": false,
+        "$email": {
+          ".read": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')"
+        }
+      },
+      "registrations": {
+        ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        "$id": {
+          ".write": "!data.exists() && newData.hasChildren(['school', 'contact', 'phone', 'ensembles'])",
+          ".validate": "newData.child('school').isString() && newData.child('school').val().length < 200 && newData.child('contact').isString() && newData.child('phone').isString() && newData.child('phone').val().length < 40"
+        }
+      }
+    }
+  }
+}

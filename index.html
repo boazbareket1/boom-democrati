@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>בום דמוקרטי – פסטיבל ההרכבים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Suez+One&display=swap">
+<style>
+/* Layout: one sticky top bar with three gates (הרשמה / מארגנים / במה); each gate is a single column, max 980px, stacking to one column on phones. */
+:root{
+  --bg:#f6f3ee; --surface:#ffffff; --ink:#1c1a24; --muted:#6b6678; --line:#dcd6cc;
+  --accent:#d9480f; --accent-ink:#ffffff; --accent-soft:#fde9df;
+  --good:#1f7a4d; --good-soft:#dff3e7; --warn:#a86a00; --warn-soft:#fff1cf; --live:#b3121c; --live-soft:#fde2e4;
+  --font-body:"Heebo",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font-display:"Suez One","Heebo",serif;
+  --radius:10px; --shadow:0 1px 2px rgba(28,26,36,.06),0 8px 24px rgba(28,26,36,.08);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#17151d; --surface:#221f2a; --ink:#f1ede6; --muted:#a9a3b4; --line:#3a3545;
+  --accent:#ff7a45; --accent-ink:#1c1a24; --accent-soft:#3b2317;
+  --good:#5fcf8f; --good-soft:#163523; --warn:#f0b24a; --warn-soft:#3a2b0f; --live:#ff6b74; --live-soft:#3d1518;
+  color-scheme:dark; } }
+:root[data-theme="dark"]{
+  --bg:#17151d; --surface:#221f2a; --ink:#f1ede6; --muted:#a9a3b4; --line:#3a3545;
+  --accent:#ff7a45; --accent-ink:#1c1a24; --accent-soft:#3b2317;
+  --good:#5fcf8f; --good-soft:#163523; --warn:#f0b24a; --warn-soft:#3a2b0f; --live:#ff6b74; --live-soft:#3d1518;
+  color-scheme:dark; }
+
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5}
+body{min-height:100%}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:2rem} h2{font-size:1.5rem} h3{font-size:1.15rem}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
+textarea{min-height:80px;resize:vertical}
+label{display:flex;flex-direction:column;gap:.3rem;font-weight:500;font-size:.95rem}
+label small{font-weight:400;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:.55rem .95rem;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:.3rem .6rem;font-size:.85rem}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--live)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ink);color:var(--bg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+.top-in{max-width:980px;margin:0 auto;padding-block:.6rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{font-family:var(--font-display);font-size:1.9rem;line-height:1;letter-spacing:-.02em;color:var(--accent)}
+.logo span{color:var(--bg);font-size:.95rem;font-family:var(--font-body);font-weight:500;margin-inline-start:.5rem;letter-spacing:0}
+nav{display:flex;gap:.25rem;margin-inline-start:auto;flex-wrap:wrap}
+nav a{color:var(--bg);text-decoration:none;padding:.4rem .8rem;border-radius:999px;font-weight:500;opacity:.75}
+nav a.on{background:var(--accent);color:var(--accent-ink);opacity:1}
+.mode{font-size:.75rem;opacity:.7;width:100%}
+
+main{max-width:980px;margin:0 auto;padding-block:1.5rem 4rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:1.25rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;display:grid;gap:1rem;min-width:0}
+.card.flat{background:transparent;border:0;padding:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.9rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:.9rem 1rem}
+.tile b{display:block;font-size:1.8rem;font-family:var(--font-display);font-weight:400;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.8rem;font-weight:700}
+.pill.good{background:var(--good-soft);color:var(--good)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.live{background:var(--live-soft);color:var(--live)} .pill.plain{background:var(--accent-soft);color:var(--accent)}
+.notice{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:.6rem .9rem;font-size:.9rem}
+.ok{background:var(--good-soft);color:var(--good);border-radius:8px;padding:.6rem .9rem}
+.err{background:var(--live-soft);color:var(--live);border-radius:8px;padding:.6rem .9rem}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+
+/* invitation */
+.invite{border-inline-start:6px solid var(--accent);padding-inline-start:1rem;display:grid;gap:.5rem}
+.invite .when{display:flex;gap:1.2rem;flex-wrap:wrap;font-weight:700}
+.invite .when span{display:flex;align-items:center;gap:.35rem}
+
+/* ensembles in form */
+.ens{display:grid;grid-template-columns:1fr 2fr;gap:.6rem;padding:.8rem;border:1px dashed var(--line);border-radius:8px}
+.ens .n{grid-column:1/-1;font-weight:700;color:var(--accent)}
+@media (max-width:560px){.ens{grid-template-columns:1fr}}
+
+/* tables */
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;color:var(--muted);font-weight:700;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* schedule list */
+.slot{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:start;padding:.8rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.slot.dragging{opacity:.4}
+.slot .t{font-family:var(--font-display);font-size:1.3rem;font-variant-numeric:tabular-nums;min-width:3.2rem}
+.slot .who b{font-size:1.05rem}
+.slot .who .sch{color:var(--muted)}
+.slot .ctl{display:flex;flex-direction:column;gap:.25rem}
+.slot textarea{min-height:52px;font-size:.9rem}
+.slot input.dur{width:5.5rem}
+.slot.st-onstage{border-color:var(--live);box-shadow:0 0 0 3px var(--live-soft)}
+.slot.st-done{opacity:.55}
+.handle{cursor:grab;color:var(--muted);user-select:none}
+@media (max-width:560px){.slot{grid-template-columns:auto 1fr}.slot .ctl{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}}
+
+/* stage */
+.stage-now{background:var(--ink);color:var(--bg);border-radius:14px;padding:1.5rem;display:grid;gap:.8rem}
+.stage-now .big{font-family:var(--font-display);font-size:clamp(2rem,6vw,3.4rem);line-height:1.05;color:var(--accent)}
+.stage-now .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.6rem 1.2rem;font-size:1.05rem}
+.stage-now .meta span{display:block;font-size:.78rem;opacity:.65;letter-spacing:.06em;text-transform:uppercase}
+.stage-next{border:2px solid var(--warn);background:var(--warn-soft);border-radius:14px;padding:1.2rem;display:grid;gap:.5rem;color:var(--ink)}
+.stage-next .big{font-family:var(--font-display);font-size:1.7rem}
+.clock{font-family:var(--font-display);font-size:1.4rem;font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.bigbtn{font-size:1.15rem;padding:.9rem 1.4rem}
+
+/* messages */
+.msg{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.9rem;font-size:.95rem;line-height:1.6}
+details summary{cursor:pointer;font-weight:700}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:no-preference){.btn,.slot{transition:border-color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo">בום דמוקרטי <span id="hdr-sub">פסטיבל ההרכבים של בתי הספר הדמוקרטיים</span></div>
+    <nav>
+      <a href="#register" data-view="register">הרשמה</a>
+      <a href="#organizers" data-view="organizers">מארגנים</a>
+      <a href="#stage" data-view="stage">במה</a>
+    </nav>
+    <div class="mode" id="mode-line"></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<script>
+/* ============================================================
+   הגדרות חיבור – בחרו אחת משתי האפשרויות (ראו README):
+   1) Firebase (מומלץ, עדכון חי): הדביקו כאן את firebaseConfig מהקונסול.
+   2) Google Apps Script: השאירו FIREBASE_CONFIG = null והדביקו כתובת Web App ב-API_URL.
+   כל עוד שניהם ריקים, הכלי עובד במצב הדגמה (localStorage) עם נתוני דוגמה.
+   ============================================================ */
+const FIREBASE_CONFIG = null;
+/* לדוגמה:
+const FIREBASE_CONFIG = {
+  apiKey: "AIza...", authDomain: "boom-festival.firebaseapp.com",
+  databaseURL: "https://boom-festival-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "boom-festival", appId: "1:123:web:abc"
+}; */
+const API_URL = "";
+
+const DEFAULT_SETTINGS = {
+  eventName: "בום דמוקרטי",
+  tagline: "פסטיבל ההרכבים של בתי הספר הדמוקרטיים",
+  dateISO: "2027-04-08",
+  dateText: "יום חמישי, 8.4.2027",
+  venue: "בית הספר הדמוקרטי כפר סבא",
+  address: "רחוב תרי עשר 41, כפר סבא",
+  doorsTime: "09:00",
+  startTime: "09:30",
+  slotMin: 12,
+  changeMin: 5,
+  registrationDeadline: "20.3.2027",
+  contactName: "בועז ברקת",
+  contactPhone: "",
+  whatsappGroup: "",
+  invitation: "להרכבי חטיבות הביניים והתיכונים של בתי הספר הדמוקרטיים – בואו להופיע ב\"בום דמוקרטי\"! בוקר אחד, במה אחת, כל ההרכבים מכל בתי הספר. ההרשמה קצרה: ספרו לנו כמה הרכבים מגיעים, מה הם מנגנים, ומי מלווה אתכם ביום האירוע.",
+  adminKey: "boom"
+};
+
+const SAMPLE = [
+  {id:"r1", ts:"2026-11-02T10:00:00", school:"הדמוקרטי כפר סבא", contact:"נועה לוי", phone:"050-0000001", chaperone:"נועה לוי", notes:"צריכים חיבור לקלידים",
+   ensembles:[{name:"", instruments:"שירה, גיטרה חשמלית, בס, תופים, קלידים"},{name:"הרכב ג'אז", instruments:"סקסופון, פסנתר, קונטרבס, תופים"}]},
+  {id:"r2", ts:"2026-11-05T12:30:00", school:"הדמוקרטי חדרה", contact:"איתי כהן", phone:"052-0000002", chaperone:"מיכל ברק", notes:"",
+   ensembles:[{name:"", instruments:"3 שירה, 2 גיטרות אקוסטיות, קחון"}]},
+  {id:"r3", ts:"2026-11-09T09:15:00", school:"הדמוקרטי מודיעין", contact:"דנה שפירא", phone:"054-0000003", chaperone:"דנה שפירא", notes:"מגיעים ברכבת, יתכן איחור קל",
+   ensembles:[{name:"להקת הבית", instruments:"שירה, גיטרה, בס, תופים"},{name:"", instruments:"דואט פסנתר ושירה"}]}
+];
+
+/* ---------- state & backend ---------- */
+const MODE = FIREBASE_CONFIG ? "firebase" : (API_URL ? "sheets" : "demo");
+let state = {registrations:[], schedule:[], settings:{...DEFAULT_SETTINGS}, demo:MODE==="demo", loaded:false, remoteSchedule:null};
+let adminKey = "";
+try{ adminKey = localStorage.getItem("boom-key") || ""; }catch(e){}
+
+/* ---------- Firebase (Realtime Database + Google sign-in) ---------- */
+let fb=null, fbUser=null, fbIsAdmin=false, fbRegsSub=false;
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=()=>rej(new Error("failed "+src)); document.head.appendChild(s); }); }
+function fbAdoptSchedule(val){
+  const arr = Array.isArray(val) ? val.filter(Boolean) : Object.values(val||{});
+  if(state.loaded && view()==="organizers"){ state.remoteSchedule=arr; return; } // don't wipe an unsaved edit
+  state.schedule=arr; if(state.loaded && view()==="stage") renderStage($("#app"));
+}
+async function fbInit(){
+  const V="10.14.1", B="https://www.gstatic.com/firebasejs/"+V+"/";
+  await loadScript(B+"firebase-app-compat.js"); await loadScript(B+"firebase-auth-compat.js"); await loadScript(B+"firebase-database-compat.js");
+  firebase.initializeApp(FIREBASE_CONFIG); fb=firebase.database();
+  await new Promise(res=>{ let first=true; firebase.auth().onAuthStateChanged(async u=>{
+    fbUser=u; fbIsAdmin=false;
+    if(u && u.email){ try{ const s=await fb.ref("boom/adminEmails/"+u.email.toLowerCase().replace(/\./g,",")).get(); fbIsAdmin=s.val()===true; }catch(e){} }
+    if(fbIsAdmin && !fbRegsSub){ fbRegsSub=true; fb.ref("boom/registrations").on("value",s=>{ const v=s.val()||{}; state.registrations=Object.entries(v).map(([id,r])=>({...r,id})); if(state.loaded && view()!=="organizers") render(); }); }
+    if(first){ first=false; res(); } else render();
+  }); });
+  await new Promise(res=>fb.ref("boom/settings").on("value",s=>{ state.settings={...DEFAULT_SETTINGS,...(s.val()||{})}; $("#hdr-sub").textContent=state.settings.tagline; res(); }));
+  fb.ref("boom/schedule").on("value",s=>fbAdoptSchedule(s.val()));
+}
+async function fbSignIn(){ const p=new firebase.auth.GoogleAuthProvider(); try{ await firebase.auth().signInWithPopup(p); }catch(e){ await firebase.auth().signInWithRedirect(p); } }
+function cleanForFb(o){ return JSON.parse(JSON.stringify(o)); }
+
+const LS = "boom-demo-state";
+function demoLoad(){
+  try{ const raw=localStorage.getItem(LS); if(raw){ const s=JSON.parse(raw); state.registrations=s.registrations||[]; state.schedule=s.schedule||[]; state.settings={...DEFAULT_SETTINGS,...(s.settings||{})}; return; } }catch(e){}
+  state.registrations = JSON.parse(JSON.stringify(SAMPLE));
+  state.schedule = [];
+  demoSave();
+}
+function demoSave(){ try{ localStorage.setItem(LS, JSON.stringify({registrations:state.registrations, schedule:state.schedule, settings:state.settings})); }catch(e){} }
+
+async function apiGet(){
+  const r = await fetch(API_URL + "?action=all&t=" + Date.now(), {redirect:"follow"});
+  if(!r.ok) throw new Error("http " + r.status);
+  return r.json();
+}
+async function apiPost(body){
+  const r = await fetch(API_URL, {method:"POST", redirect:"follow", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if(j.error) throw new Error(j.error);
+  return j;
+}
+
+async function load(){
+  if(state.demo){ demoLoad(); state.loaded=true; return; }
+  if(MODE==="firebase"){ if(!fb) await fbInit(); state.loaded=true; return; }
+  const d = await apiGet();
+  state.registrations = d.registrations||[];
+  state.schedule = d.schedule||[];
+  state.settings = {...DEFAULT_SETTINGS, ...(d.settings||{})};
+  state.loaded = true;
+}
+async function saveRegistration(reg){
+  if(state.demo){ state.registrations.push(reg); demoSave(); return; }
+  if(MODE==="firebase"){ const {id, ...data}=reg; await fb.ref("boom/registrations").push(cleanForFb(data)); return; }
+  await apiPost({action:"register", data:reg});
+}
+async function saveAdmin(patch){ // patch: {schedule?, settings?, deleteId?}
+  if(MODE==="firebase"){
+    const up={};
+    if(patch.settings){ const s={...patch.settings}; delete s.adminKey; up["boom/settings"]=cleanForFb(s); }
+    if(patch.schedule) up["boom/schedule"]=cleanForFb(patch.schedule);
+    if(patch.deleteId){ up["boom/registrations/"+patch.deleteId]=null; up["boom/schedule"]=cleanForFb(state.schedule.filter(s=>!s.key.startsWith(patch.deleteId+":"))); }
+    await fb.ref().update(up); return;
+  }
+  if(state.demo){
+    if(patch.settings) state.settings = patch.settings;
+    if(patch.schedule) state.schedule = patch.schedule;
+    if(patch.deleteId){ state.registrations = state.registrations.filter(r=>r.id!==patch.deleteId); state.schedule = state.schedule.filter(s=>!s.key.startsWith(patch.deleteId+":")); }
+    demoSave(); return;
+  }
+  await apiPost({action:"admin", key:adminKey, ...patch});
+}
+
+/* ---------- helpers ---------- */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = ()=>"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function allEnsembles(){
+  const out=[];
+  state.registrations.forEach(r=>(r.ensembles||[]).forEach((e,i)=>out.push({key:r.id+":"+i, reg:r, idx:i, name:e.name||`הרכב ${i+1}`, instruments:e.instruments||""})));
+  return out;
+}
+function ensByKey(key){ return allEnsembles().find(e=>e.key===key); }
+function toMin(t){ const [h,m]=(t||"0:0").split(":").map(Number); return h*60+(m||0); }
+function fromMin(m){ m=((m%1440)+1440)%1440; return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0"); }
+function computeTimes(){
+  let t = toMin(state.settings.startTime);
+  state.schedule.forEach(s=>{ s.time = fromMin(t); t += (Number(s.dur)||state.settings.slotMin) + Number(state.settings.changeMin||0); });
+  return fromMin(t);
+}
+function isAdmin(){ return MODE==="firebase" ? fbIsAdmin : (adminKey && adminKey===state.settings.adminKey); }
+function setMode(){ $("#mode-line").textContent = state.demo ? "מצב הדגמה – הנתונים נשמרים רק בדפדפן הזה. חברו Firebase או Apps Script כדי לשתף בין כולם." : ""; }
+function registerLink(){ return location.href.split("#")[0]+"#register"; }
+async function copy(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(e){
+    const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove();
+  }
+  if(btn){ const o=btn.textContent; btn.textContent="הועתק ✓"; setTimeout(()=>btn.textContent=o,1500); }
+}
+function waLink(text){ return "https://wa.me/?text="+encodeURIComponent(text); }
+
+/* ---------- router ---------- */
+function view(){ const h=(location.hash||"#register").slice(1); return ["register","organizers","stage"].includes(h)?h:"register"; }
+window.addEventListener("hashchange", render);
+let pollTimer=null;
+
+async function render(){
+  const v=view();
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.view===v));
+  const app=$("#app");
+  if(!state.loaded){ app.innerHTML='<p class="muted">טוען…</p>'; try{ await load(); }catch(e){ app.innerHTML='<div class="err">לא הצלחתי להתחבר לשרת ('+esc(e.message)+'). בדקו את כתובת ה-API.</div>'; return; } }
+  setMode();
+  $("#hdr-sub").textContent = state.settings.tagline;
+  clearInterval(pollTimer);
+  if(v==="register") renderRegister(app);
+  else if(!isAdmin()) renderGate(app, v);
+  else if(v==="organizers") renderOrganizers(app);
+  else renderStage(app);
+  if(MODE==="firebase" && v!=="organizers" && state.remoteSchedule){ state.schedule=state.remoteSchedule; state.remoteSchedule=null; }
+  if(MODE==="sheets" && v!=="register" && isAdmin()){ pollTimer=setInterval(async()=>{ try{ await load(); if(view()==="stage") renderStage($("#app")); }catch(e){} },20000); }
+}
+
+/* ---------- gate ---------- */
+function renderGate(app,v){
+  if(MODE==="firebase"){
+    app.innerHTML=`<div class="card" style="max-width:440px">
+      <h2>${v==="stage"?"מסך במה":"ממשק מארגנים"}</h2>
+      ${fbUser?`<p>מחובר/ת כ-<b>${esc(fbUser.email)}</b>, אבל הכתובת הזו עדיין לא ברשימת המארגנים.</p><p class="muted">בקשו ממנהל האירוע להוסיף את המייל שלכם (ראו README).</p><div class="row"><button class="btn" id="fb-out">התנתקות</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`
+              :`<p class="muted">כניסה למארגנים דרך חשבון Google. רק כתובות מייל שמנהל האירוע אישר יכולות לערוך.</p><div class="row"><button class="btn primary" id="fb-in">התחברות עם Google</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`}
+    </div>`;
+    const i=$("#fb-in"); if(i) i.onclick=fbSignIn; const o=$("#fb-out"); if(o) o.onclick=()=>firebase.auth().signOut();
+    return;
+  }
+  app.innerHTML=`<div class="card" style="max-width:420px">
+    <h2>${v==="stage"?"מסך במה":"ממשק מארגנים"}</h2>
+    <p class="muted">הזינו את קוד המארגנים שקיבלתם מצוות האירוע.${state.demo?' <br>במצב הדגמה הקוד הוא <b>boom</b>.':''}</p>
+    <label>קוד מארגנים<input id="gate-key" type="password" autocomplete="off"></label>
+    <div class="row"><button class="btn primary" id="gate-go">כניסה</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>
+    <div id="gate-err"></div></div>`;
+  const go=()=>{ adminKey=$("#gate-key").value.trim(); if(isAdmin()){ try{localStorage.setItem("boom-key",adminKey);}catch(e){} render(); } else $("#gate-err").innerHTML='<div class="err">קוד שגוי</div>'; };
+  $("#gate-go").onclick=go; $("#gate-key").onkeydown=e=>{ if(e.key==="Enter") go(); };
+}
+
+/* ---------- registration ---------- */
+function inviteBlock(){
+  const s=state.settings;
+  return `<div class="invite">
+    <div class="eyebrow">הזמנה להופיע</div>
+    <h1>${esc(s.eventName)} <span class="muted" style="font-size:1rem;font-family:var(--font-body)">${esc(s.tagline)}</span></h1>
+    <p>${esc(s.invitation)}</p>
+    <div class="when"><span>📅 ${esc(s.dateText)}</span><span>🕔 התכנסות ${esc(s.doorsTime)} · תחילת הופעות ${esc(s.startTime)}</span></div>
+    <div class="when"><span>📍 ${esc(s.venue)}, ${esc(s.address)}</span></div>
+    <p class="muted">הרשמה עד ${esc(s.registrationDeadline)}${s.contactName?` · לשאלות: ${esc(s.contactName)}${s.contactPhone?" "+esc(s.contactPhone):""}`:""}</p>
+  </div>`;
+}
+function renderRegister(app){
+  const ens=allEnsembles(); const schools=new Set(state.registrations.map(r=>r.school));
+  app.innerHTML=`
+  <div class="card">${inviteBlock()}${(MODE!=="firebase"||isAdmin())?`<hr><p class="muted">נרשמו עד כה <b>${ens.length}</b> הרכבים מ-<b>${schools.size}</b> בתי ספר.</p>`:""}</div>
+  <form class="card" id="regform">
+    <h2>רישום הרכבים</h2>
+    <div class="grid2">
+      <label>מאיזה בית ספר?<input name="school" required list="schools"></label>
+      <datalist id="schools">${[...schools].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
+      <label>כמה הרכבים מגיעים?<select name="count" id="count">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}</option>`).join("")}</select></label>
+      <label>שם איש הקשר<input name="contact" required></label>
+      <label>מספר נייד<input name="phone" type="tel" required inputmode="tel"></label>
+      <label>שם המלווה את הילדים ביום האירוע<small>אם זה אותו אדם, כתבו שוב את השם</small><input name="chaperone" required></label>
+    </div>
+    <div id="ens-list" style="display:grid;gap:.6rem"></div>
+    <label>הערות<small>ציוד מיוחד, אילוצי זמן, כל מה שחשוב שנדע</small><textarea name="notes"></textarea></label>
+    <div class="row"><button class="btn primary" type="submit">שלחו הרשמה</button><span class="muted" id="reg-status"></span></div>
+  </form>`;
+  const list=$("#ens-list"), count=$("#count");
+  const drawEns=()=>{ const n=Number(count.value); const keep=[...list.querySelectorAll("textarea")].map(t=>t.value);
+    list.innerHTML=Array.from({length:n},(_,i)=>`<div class="ens"><div class="n">הרכב ${i+1}</div>
+      <label>שם ההרכב <small>לא חובה</small><input name="ename${i}"></label>
+      <label>הרכב כלים משוער<small>למשל: שירה, 2 גיטרות, בס, תופים, קלידים</small><textarea name="einst${i}" required>${esc(keep[i]||"")}</textarea></label></div>`).join(""); };
+  count.onchange=drawEns; drawEns();
+  $("#regform").onsubmit=async e=>{
+    e.preventDefault(); const f=new FormData(e.target); const n=Number(f.get("count"));
+    const reg={id:uid(), ts:new Date().toISOString(), school:f.get("school").trim(), contact:f.get("contact").trim(), phone:f.get("phone").trim(), chaperone:f.get("chaperone").trim(), notes:f.get("notes").trim(),
+      ensembles:Array.from({length:n},(_,i)=>({name:(f.get("ename"+i)||"").trim(), instruments:(f.get("einst"+i)||"").trim()}))};
+    $("#reg-status").textContent="שולח…"; e.target.querySelector("button").disabled=true;
+    try{ await saveRegistration(reg);
+      app.innerHTML=`<div class="card"><div class="ok">ההרשמה התקבלה. תודה, ${esc(reg.contact)}!</div>
+        <h2>${esc(reg.school)} – ${n} ${n===1?"הרכב":"הרכבים"}</h2>
+        <ul>${reg.ensembles.map((x,i)=>`<li><b>${esc(x.name||("הרכב "+(i+1)))}</b>: ${esc(x.instruments)}</li>`).join("")}</ul>
+        <p class="muted">נתראה ב-${esc(state.settings.dateText)} ב${esc(state.settings.venue)}. לוח ההופעות יישלח לאנשי הקשר לקראת האירוע.</p>
+        <div class="row"><a class="btn" href="#register" onclick="setTimeout(render)">הרשמה נוספת</a></div></div>`;
+    }catch(err){ $("#reg-status").innerHTML='<span class="err">השליחה נכשלה: '+esc(err.message)+'</span>'; e.target.querySelector("button").disabled=false; }
+  };
+}
+
+/* ---------- organizers ---------- */
+let orgTab="schedule";
+function renderOrganizers(app){
+  const ens=allEnsembles(); const schools=new Set(state.registrations.map(r=>r.school));
+  const endT=computeTimes();
+  const scheduled=new Set(state.schedule.map(s=>s.key)); const waiting=ens.filter(e=>!scheduled.has(e.key));
+  app.innerHTML=`
+  <div class="grid3">
+    <div class="tile"><span class="muted">בתי ספר</span><b>${schools.size}</b></div>
+    <div class="tile"><span class="muted">הרכבים רשומים</span><b>${ens.length}</b></div>
+    <div class="tile"><span class="muted">משובצים בלוח</span><b>${state.schedule.length}<span class="muted" style="font-size:1rem"> / ${ens.length}</span></b></div>
+    <div class="tile"><span class="muted">סיום משוער</span><b>${state.schedule.length?endT:"—"}</b></div>
+  </div>
+  <div class="row">
+    <button class="btn ${orgTab==="schedule"?"primary":""}" data-tab="schedule">לוח ההופעות</button>
+    <button class="btn ${orgTab==="regs"?"primary":""}" data-tab="regs">הרשמות</button>
+    <button class="btn ${orgTab==="msgs"?"primary":""}" data-tab="msgs">הודעות לוואטסאפ</button>
+    <button class="btn ${orgTab==="settings"?"primary":""}" data-tab="settings">פרטי האירוע</button>
+    <span style="margin-inline-start:auto" class="row">
+      <button class="btn small" id="copy-link">העתקת קישור הרשמה</button>
+      <button class="btn small ghost" id="logout">יציאה</button></span>
+  </div>
+  <div id="org-body"></div>`;
+  app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{orgTab=b.dataset.tab; renderOrganizers(app);});
+  $("#copy-link").onclick=e=>copy(registerLink(), e.target);
+  $("#logout").onclick=()=>{ if(MODE==="firebase"){ firebase.auth().signOut(); return; } adminKey=""; try{localStorage.removeItem("boom-key");}catch(e){} render(); };
+  const body=$("#org-body");
+  if(orgTab==="schedule") orgSchedule(body, waiting);
+  else if(orgTab==="regs") orgRegs(body);
+  else if(orgTab==="msgs") orgMsgs(body);
+  else orgSettings(body);
+}
+
+function orgSchedule(body, waiting){
+  const s=state.settings;
+  body.innerHTML=`<div class="card">
+    <div class="row">
+      <label style="flex:0 0 auto">תחילת הופעות<input type="time" id="s-start" value="${esc(s.startTime)}" style="width:8rem"></label>
+      <label style="flex:0 0 auto">דקות להרכב<input type="number" id="s-slot" value="${s.slotMin}" min="3" style="width:6rem"></label>
+      <label style="flex:0 0 auto">חילוף במה (דק')<input type="number" id="s-change" value="${s.changeMin}" min="0" style="width:6rem"></label>
+      <span style="margin-inline-start:auto" class="row">
+        <button class="btn" id="auto">שיבוץ אוטומטי של הממתינים</button>
+        <button class="btn" id="export">ייצוא CSV להדפסה</button>
+        <button class="btn primary" id="save-sched">שמירת הלוח</button></span>
+    </div>
+    <p class="muted">גררו הרכבים לשינוי הסדר, או השתמשו בחיצים. בשדה "להצגה" כתבו למנחה איך להציג את ההרכב (שמות, מה ינגנו, פרט מעניין). הזמנים מחושבים אוטומטית.</p>
+    <div id="sched-list" style="display:grid;gap:.5rem"></div>
+    ${waiting.length?`<hr><h3>ממתינים לשיבוץ (${waiting.length})</h3><div class="row" id="waiting">${waiting.map(w=>`<button class="btn small" data-add="${esc(w.key)}">+ ${esc(w.name)} · ${esc(w.reg.school)}</button>`).join("")}</div>`:""}
+    <div id="sched-status"></div></div>`;
+  const draw=()=>{ computeTimes();
+    $("#sched-list").innerHTML = state.schedule.length ? state.schedule.map((sl,i)=>{ const e=ensByKey(sl.key); if(!e) return "";
+      return `<div class="slot st-${sl.status||"pending"}" draggable="true" data-i="${i}">
+        <div><div class="t">${sl.time}</div><div class="handle" title="גררו לשינוי סדר">⋮⋮</div></div>
+        <div class="who" style="display:grid;gap:.35rem;min-width:0">
+          <div><b>${esc(e.name)}</b> <span class="sch">· ${esc(e.reg.school)}</span> ${sl.status==="onstage"?'<span class="pill live">על הבמה</span>':sl.status==="done"?'<span class="pill good">הופיעו</span>':""}</div>
+          <div class="muted" style="font-size:.9rem">🎸 ${esc(e.instruments)} · מלווה: ${esc(e.reg.chaperone)} ${esc(e.reg.phone)}</div>
+          <textarea data-intro="${i}" placeholder="להצגה על ידי המנחה…">${esc(sl.intro||"")}</textarea>
+        </div>
+        <div class="ctl">
+          <input class="dur" type="number" min="1" data-dur="${i}" value="${sl.dur||s.slotMin}" title="דקות">
+          <button class="btn small" data-up="${i}" ${i===0?"disabled":""}>▲</button>
+          <button class="btn small" data-down="${i}" ${i===state.schedule.length-1?"disabled":""}>▼</button>
+          <button class="btn small danger" data-rm="${i}">הסרה</button>
+        </div></div>`; }).join("") : '<p class="muted">הלוח ריק. לחצו "שיבוץ אוטומטי" או הוסיפו הרכבים מהרשימה למטה.</p>';
+    wire(); };
+  const move=(a,b)=>{ const [x]=state.schedule.splice(a,1); state.schedule.splice(b,0,x); draw(); };
+  const wire=()=>{
+    body.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>move(+b.dataset.up,+b.dataset.up-1));
+    body.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>move(+b.dataset.down,+b.dataset.down+1));
+    body.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ state.schedule.splice(+b.dataset.rm,1); renderOrganizers($("#app")); });
+    body.querySelectorAll("[data-intro]").forEach(t=>t.oninput=()=>state.schedule[+t.dataset.intro].intro=t.value);
+    body.querySelectorAll("[data-dur]").forEach(t=>t.onchange=()=>{ state.schedule[+t.dataset.dur].dur=Number(t.value)||s.slotMin; draw(); });
+    let from=null;
+    body.querySelectorAll(".slot").forEach(el=>{
+      el.addEventListener("dragstart",()=>{from=+el.dataset.i; el.classList.add("dragging");});
+      el.addEventListener("dragend",()=>el.classList.remove("dragging"));
+      el.addEventListener("dragover",e=>e.preventDefault());
+      el.addEventListener("drop",e=>{e.preventDefault(); const to=+el.dataset.i; if(from!==null&&from!==to) move(from,to); from=null;});
+    });
+  };
+  const readSettings=()=>{ s.startTime=$("#s-start").value||s.startTime; s.slotMin=Number($("#s-slot").value)||12; s.changeMin=Number($("#s-change").value)||0; };
+  ["#s-start","#s-slot","#s-change"].forEach(id=>$(id).onchange=()=>{readSettings(); draw();});
+  body.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{ state.schedule.push({key:b.dataset.add,status:"pending",intro:""}); renderOrganizers($("#app")); });
+  $("#auto").onclick=()=>{ // interleave schools so no school plays twice in a row where possible
+    const bySchool={}; waiting.forEach(w=>(bySchool[w.reg.school]=bySchool[w.reg.school]||[]).push(w));
+    const queues=Object.values(bySchool).sort((a,b)=>b.length-a.length); let last=state.schedule.length?ensByKey(state.schedule.at(-1).key)?.reg.school:null;
+    while(queues.some(q=>q.length)){ let pick=queues.find(q=>q.length&&q[0].reg.school!==last)||queues.find(q=>q.length); const w=pick.shift(); last=w.reg.school; state.schedule.push({key:w.key,status:"pending",intro:""}); }
+    renderOrganizers($("#app")); };
+  $("#save-sched").onclick=async e=>{ readSettings(); e.target.disabled=true; $("#sched-status").textContent="שומר…";
+    try{ await saveAdmin({schedule:state.schedule, settings:state.settings}); $("#sched-status").innerHTML='<div class="ok">הלוח נשמר.</div>'; }
+    catch(err){ $("#sched-status").innerHTML='<div class="err">השמירה נכשלה: '+esc(err.message)+'</div>'; } e.target.disabled=false; };
+  $("#export").onclick=()=>{ computeTimes();
+    const rows=[["#","שעה","הרכב","בית ספר","כלים","מלווה","טלפון","להצגה","דקות"]];
+    state.schedule.forEach((sl,i)=>{ const e=ensByKey(sl.key); if(e) rows.push([i+1,sl.time,e.name,e.reg.school,e.instruments,e.reg.chaperone,e.reg.phone,sl.intro||"",sl.dur||s.slotMin]); });
+    const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download="boom-schedule.csv"; a.click(); };
+  draw();
+}
+
+function orgRegs(body){
+  body.innerHTML=`<div class="card"><div class="tablewrap"><table><thead><tr><th>בית ספר</th><th>איש קשר</th><th>נייד</th><th>מלווה</th><th>הרכבים</th><th>הערות</th><th>נרשם</th><th></th></tr></thead><tbody>
+  ${state.registrations.map(r=>`<tr><td><b>${esc(r.school)}</b></td><td>${esc(r.contact)}</td><td class="num">${esc(r.phone)}</td><td>${esc(r.chaperone)}</td>
+    <td>${(r.ensembles||[]).map((e,i)=>`<div><b>${esc(e.name||("הרכב "+(i+1)))}</b>: ${esc(e.instruments)}</div>`).join("")}</td>
+    <td>${esc(r.notes)}</td><td class="num muted">${new Date(r.ts).toLocaleDateString("he-IL")}</td>
+    <td><button class="btn small danger" data-del="${esc(r.id)}">מחיקה</button></td></tr>`).join("") || '<tr><td colspan="8" class="muted">אין הרשמות עדיין.</td></tr>'}
+  </tbody></table></div><div id="reg-del-status"></div>
+  <button class="btn" id="export-regs">ייצוא כל ההרשמות ל-CSV</button></div>`;
+  body.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="בטוח? לחצו שוב"; setTimeout(()=>{b.dataset.confirm="";b.textContent="מחיקה";},3000); return; }
+    try{ await saveAdmin({deleteId:b.dataset.del}); if(!state.demo) await load(); renderOrganizers($("#app")); }catch(err){ $("#reg-del-status").innerHTML='<div class="err">'+esc(err.message)+'</div>'; } });
+  $("#export-regs").onclick=()=>{ const rows=[["בית ספר","איש קשר","נייד","מלווה","מס' הרכבים","הרכב","כלים","הערות"]];
+    state.registrations.forEach(r=>(r.ensembles||[]).forEach((e,i)=>rows.push([r.school,r.contact,r.phone,r.chaperone,r.ensembles.length,e.name||("הרכב "+(i+1)),e.instruments,r.notes])));
+    const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download="boom-registrations.csv"; a.click(); };
+}
+
+function messages(){
+  const s=state.settings; const link=registerLink(); computeTimes();
+  const sched=state.schedule.map((sl,i)=>{const e=ensByKey(sl.key); return e?`${sl.time} – ${e.name} (${e.reg.school})`:"";}).filter(Boolean).join("\n");
+  return [
+   {title:"הזמנה לבתי הספר", text:`🥁 *${s.eventName}* – ${s.tagline}\n\n${s.invitation}\n\n📅 ${s.dateText}\n📍 ${s.venue}, ${s.address}\n🕔 התכנסות ${s.doorsTime}, תחילת הופעות ${s.startTime}\n\nהרשמה קצרה (2 דקות) בקישור:\n${link}\n\nנא להירשם עד ${s.registrationDeadline}.${s.contactName?`\nלשאלות: ${s.contactName}${s.contactPhone?" "+s.contactPhone:""}`:""}`},
+   {title:"תזכורת לפני סגירת ההרשמה", text:`תזכורת חברים 🎶\nההרשמה ל-*${s.eventName}* (${s.dateText}) נסגרת ב-${s.registrationDeadline}.\nמי שעוד לא רשם את ההרכבים של בית הספר – זה הרגע:\n${link}\n\nעד עכשיו נרשמו ${allEnsembles().length} הרכבים מ-${new Set(state.registrations.map(r=>r.school)).size} בתי ספר 💥`},
+   {title:"לוח ההופעות לאנשי הקשר", text:`*${s.eventName} – לוח ההופעות* 🎤\n${s.dateText}, ${s.venue}\n${s.address}\n\nהתכנסות וסאונד-צ'ק: ${s.doorsTime}\nתחילת הופעות: ${s.startTime}\n\n${sched||"(הלוח עדיין לא נבנה)"}\n\nבקשה: כל הרכב מוכן ליד הבמה הרכב אחד לפני תורו. ${s.slotMin} דקות להרכב כולל עלייה וירידה.${s.contactName?`\nביום האירוע: ${s.contactName}${s.contactPhone?" "+s.contactPhone:""}`:""}`},
+   {title:"הודעה ביום האירוע", text:`בוקר טוב לכולם! היום *${s.eventName}* 💥\n📍 ${s.venue}, ${s.address}\n🕔 התכנסות ${s.doorsTime}, מתחילים ב-${s.startTime}\n\nמביאים: כלים, כבלים, ומצב רוח. מגברים, תופים וקלידים ממתינים על הבמה.\nמלווים – נא להגיע עם הנוער ולהישאר עד סיום ההופעה של בית הספר.\nנתראה! 🎶`}
+  ];
+}
+function orgMsgs(body){
+  body.innerHTML=`<div class="card"><p class="muted">ההודעות נבנות מפרטי האירוע ומהלוח. העתיקו לקבוצת הוואטסאפ, או פתחו בוואטסאפ ובחרו קבוצה.</p>
+  ${messages().map((m,i)=>`<details ${i===0?"open":""}><summary>${esc(m.title)}</summary><div style="display:grid;gap:.6rem;margin-top:.6rem">
+    <div class="msg" id="msg${i}">${esc(m.text)}</div>
+    <div class="row"><button class="btn small" data-copy="${i}">העתקה</button><a class="btn small" target="_blank" rel="noopener" href="${waLink(m.text)}">פתיחה בוואטסאפ</a></div></div></details>`).join("")}</div>`;
+  const ms=messages(); body.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copy(ms[+b.dataset.copy].text,b));
+}
+
+function orgSettings(body){
+  const s=state.settings;
+  const f=(k,label,type="text",small="")=>`<label>${label}${small?`<small>${small}</small>`:""}<input id="st-${k}" type="${type}" value="${esc(s[k])}"></label>`;
+  body.innerHTML=`<div class="card"><h3>פרטי האירוע</h3><p class="muted">הפרטים האלה מופיעים בעמוד ההרשמה ובהודעות.</p>
+  <div class="grid2">${f("eventName","שם האירוע")}${f("tagline","כותרת משנה")}${f("dateText","תאריך (כפי שיוצג)")}${f("registrationDeadline","מועד אחרון להרשמה")}
+  ${f("venue","מקום")}${f("address","כתובת מדויקת")}${f("doorsTime","שעת התכנסות","time")}${f("startTime","תחילת הופעות","time")}
+  ${f("contactName","איש קשר לשאלות")}${f("contactPhone","טלפון איש הקשר","tel")}
+  ${MODE==="firebase"?"":f("adminKey","קוד מארגנים","text","מי שמקבל את הקוד יכול לערוך את הלוח ולהפעיל את מסך הבמה")}</div>
+  ${MODE==="firebase"?'<p class="muted">מארגנים נוספים: מוסיפים את כתובת המייל שלהם ב-Firebase תחת boom/adminEmails (ראו README). קישור ההרשמה: <b>'+esc(registerLink())+'</b></p>':""}
+  <label>טקסט ההזמנה<textarea id="st-invitation">${esc(s.invitation)}</textarea></label>
+  <div class="row"><button class="btn primary" id="save-set">שמירה</button><span id="set-status"></span></div></div>`;
+  $("#save-set").onclick=async e=>{
+    ["eventName","tagline","dateText","registrationDeadline","venue","address","doorsTime","startTime","contactName","contactPhone","adminKey","invitation"].forEach(k=>s[k]=$("#st-"+k).value.trim());
+    e.target.disabled=true; try{ await saveAdmin({settings:s}); adminKey=s.adminKey; try{localStorage.setItem("boom-key",adminKey);}catch(_){} $("#set-status").innerHTML='<span class="ok">נשמר</span>'; $("#hdr-sub").textContent=s.tagline; }
+    catch(err){ $("#set-status").innerHTML='<span class="err">'+esc(err.message)+'</span>'; } e.target.disabled=false; };
+}
+
+/* ---------- stage ---------- */
+function renderStage(app){
+  computeTimes();
+  const idx=state.schedule.findIndex(s=>s.status==="onstage");
+  const nextIdx=state.schedule.findIndex((s,i)=>i>idx && s.status!=="done");
+  const afterIdx=state.schedule.findIndex((s,i)=>i>nextIdx && s.status!=="done");
+  const card=(i)=>{ const sl=state.schedule[i]; const e=sl&&ensByKey(sl.key); return e?{sl,e}:null; };
+  const now=idx>=0?card(idx):null, next=nextIdx>=0?card(nextIdx):null, after=afterIdx>=0?card(afterIdx):null;
+  const done=state.schedule.filter(s=>s.status==="done").length;
+  app.innerHTML=`
+  <div class="row"><h2>מסך המנחה</h2><span class="pill plain">${done} / ${state.schedule.length} הופיעו</span><span class="clock" id="clock"></span></div>
+  ${now?`<div class="stage-now"><div class="eyebrow" style="color:var(--bg);opacity:.7">🔴 עכשיו על הבמה · תוכנן ל-${now.sl.time}</div>
+    <div class="big">${esc(now.e.name)}</div><div style="font-size:1.3rem">${esc(now.e.reg.school)}</div>
+    <div class="meta"><div><span>הרכב כלים</span>${esc(now.e.instruments)}</div><div><span>מלווה</span>${esc(now.e.reg.chaperone)} · ${esc(now.e.reg.phone)}</div><div><span>זמן</span>${now.sl.dur||state.settings.slotMin} דקות</div></div>
+    ${now.sl.intro?`<div style="background:rgba(255,255,255,.08);padding:.8rem;border-radius:8px"><span class="eyebrow" style="color:var(--bg);opacity:.7">להצגה</span><div style="font-size:1.15rem">${esc(now.sl.intro)}</div></div>`:""}
+    <div class="row"><button class="btn primary bigbtn" id="finish">סיימו ▶ הבא</button></div></div>`
+  :`<div class="stage-now"><div class="eyebrow" style="color:var(--bg);opacity:.7">הבמה פנויה</div><div class="big">${state.schedule.length?(done===state.schedule.length?"זהו, תודה לכולם! 💥":"מוכנים להתחיל"):"הלוח עדיין ריק"}</div>
+    ${next?`<div class="row"><button class="btn primary bigbtn" id="start">להעלות את ${esc(next.e.name)} ▶</button></div>`:""}</div>`}
+  ${next?`<div class="stage-next"><div class="eyebrow">⏳ להכין ליד הבמה · ${next.sl.time}</div><div class="big">${esc(next.e.name)} · ${esc(next.e.reg.school)}</div>
+    <div>🎸 ${esc(next.e.instruments)}</div><div>מלווה: <b>${esc(next.e.reg.chaperone)}</b> ${esc(next.e.reg.phone)}${next.e.reg.notes?` · הערה: ${esc(next.e.reg.notes)}`:""}</div>
+    ${next.sl.intro?`<div class="muted">להצגה: ${esc(next.sl.intro)}</div>`:""}
+    ${now?`<div class="row"><button class="btn bigbtn" id="start">להעלות עכשיו לבמה ▶</button></div>`:""}</div>`:""}
+  ${after?`<div class="card" style="padding:.9rem 1.2rem"><span class="eyebrow">אחר כך · ${after.sl.time}</span> <b>${esc(after.e.name)}</b> · ${esc(after.e.reg.school)} · מלווה ${esc(after.e.reg.chaperone)}</div>`:""}
+  <div class="card"><h3>הלוח המלא</h3><div class="tablewrap"><table><thead><tr><th>שעה</th><th>הרכב</th><th>בית ספר</th><th>כלים</th><th>מלווה</th><th>מצב</th><th></th></tr></thead><tbody>
+  ${state.schedule.map((sl,i)=>{const e=ensByKey(sl.key); if(!e) return ""; const st=sl.status||"pending";
+    return `<tr><td class="num">${sl.time}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.reg.school)}</td><td>${esc(e.instruments)}</td><td>${esc(e.reg.chaperone)}</td>
+    <td>${st==="onstage"?'<span class="pill live">על הבמה</span>':st==="done"?'<span class="pill good">הופיעו</span>':'<span class="pill warn">ממתינים</span>'}</td>
+    <td><button class="btn small ghost" data-st="${i}">${st==="done"?"להחזיר לממתינים":st==="onstage"?"לסמן כסיימו":"להעלות"}</button></td></tr>`;}).join("")}
+  </tbody></table></div><div id="stage-status"></div></div>`;
+  const tick=()=>{ const c=$("#clock"); if(c) c.textContent=new Date().toLocaleTimeString("he-IL",{hour:"2-digit",minute:"2-digit"}); }; tick(); clearInterval(window.__clk); window.__clk=setInterval(tick,15000);
+  const setStatus=async(changes)=>{ changes(); try{ await saveAdmin({schedule:state.schedule}); }catch(err){ $("#stage-status").innerHTML='<div class="err">'+esc(err.message)+'</div>'; } renderStage(app); };
+  const startBtn=$("#start"); if(startBtn) startBtn.onclick=()=>setStatus(()=>{ if(idx>=0) state.schedule[idx].status="done"; state.schedule[nextIdx].status="onstage"; });
+  const fin=$("#finish"); if(fin) fin.onclick=()=>setStatus(()=>{ state.schedule[idx].status="done"; });
+  app.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>setStatus(()=>{ const i=+b.dataset.st; const st=state.schedule[i].status||"pending";
+    if(st==="done") state.schedule[i].status="pending"; else if(st==="onstage") state.schedule[i].status="done"; else { state.schedule.forEach(s=>{ if(s.status==="onstage") s.status="done"; }); state.schedule[i].status="onstage"; } }));
+}
+
+render();
+</script>
+</body>
+</html>
