@@ -216,7 +216,7 @@ async function fbInit(){
   firebase.initializeApp(FIREBASE_CONFIG); fb=firebase.database();
   await new Promise(res=>{ let first=true; firebase.auth().onAuthStateChanged(async u=>{
     fbUser=u; fbIsAdmin=false;
-    if(u && u.email){ try{ const s=await fb.ref("boom/adminEmails/"+u.email.toLowerCase().replace(/\./g,",")).get(); fbIsAdmin=s.val()===true; }catch(e){} }
+    if(u && u.email){ try{ const s=await fb.ref("boom/adminEmails/"+emailKey(u.email)).get(); fbIsAdmin=s.val()===true; }catch(e){} }
     if(fbIsAdmin && !fbRegsSub){ fbRegsSub=true; fb.ref("boom/registrations").on("value",s=>{ const v=s.val()||{}; state.registrations=Object.entries(v).map(([id,r])=>({...r,id})); if(state.loaded && view()!=="organizers") render(); }); }
     if(first){ first=false; res(); } else render();
   }); });
@@ -328,14 +328,26 @@ async function render(){
 }
 
 /* ---------- gate ---------- */
+const emailKey=e=>String(e||"").toLowerCase().replace(/\./g,",");
 function renderGate(app,v){
   if(MODE==="firebase"){
-    app.innerHTML=`<div class="card" style="max-width:440px">
+    app.innerHTML=`<div class="card" style="max-width:460px">
       <h2>${v==="stage"?"מסך במה":"ממשק מארגנים"}</h2>
-      ${fbUser?`<p>מחובר/ת כ-<b>${esc(fbUser.email)}</b>, אבל הכתובת הזו עדיין לא ברשימת המארגנים.</p><p class="muted">בקשו ממנהל האירוע להוסיף את המייל שלכם (ראו README).</p><div class="row"><button class="btn" id="fb-out">התנתקות</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`
-              :`<p class="muted">כניסה למארגנים דרך חשבון Google. רק כתובות מייל שמנהל האירוע אישר יכולות לערוך.</p><div class="row"><button class="btn primary" id="fb-in">התחברות עם Google</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`}
+      ${fbUser?`<p>מחובר/ת כ-<b>${esc(fbUser.email)}</b>, אבל הכתובת הזו עדיין לא ברשימת צוות המארגנים.</p>
+        <div id="req-box"><label>שמכם (כדי שמנהל האירוע יזהה אתכם)<input id="req-name" value="${esc(fbUser.displayName||"")}"></label>
+        <div class="row" style="margin-top:.6rem"><button class="btn primary" id="req-send">בקשת הצטרפות לצוות המארגנים</button></div></div>
+        <div id="req-status"></div>
+        <div class="row"><button class="btn ghost" id="fb-out">התנתקות</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`
+              :`<p class="muted">כניסה לצוות המארגנים דרך חשבון Google. מי שעדיין לא בצוות יוכל לבקש הצטרפות, ומנהל האירוע מאשר בלחיצה.</p><div class="row"><button class="btn primary" id="fb-in">התחברות עם Google</button><a class="btn ghost" href="#register">חזרה להרשמה</a></div>`}
     </div>`;
     const i=$("#fb-in"); if(i) i.onclick=fbSignIn; const o=$("#fb-out"); if(o) o.onclick=()=>firebase.auth().signOut();
+    const send=$("#req-send"); if(send){
+      fb.ref("boom/adminRequests/"+emailKey(fbUser.email)).get().then(sn=>{ if(sn.exists()){ $("#req-box").classList.add("hidden"); $("#req-status").innerHTML='<div class="notice">הבקשה שלכם נשלחה וממתינה לאישור מנהל האירוע. אחרי האישור – רעננו את הדף.</div>'; } }).catch(()=>{});
+      send.onclick=async()=>{ send.disabled=true;
+        try{ await fb.ref("boom/adminRequests/"+emailKey(fbUser.email)).set({email:fbUser.email, name:$("#req-name").value.trim()||fbUser.displayName||"", ts:new Date().toISOString()});
+          $("#req-box").classList.add("hidden"); $("#req-status").innerHTML='<div class="ok">הבקשה נשלחה. מנהל האירוע יאשר אותה ותוכלו להיכנס.</div>';
+        }catch(e){ $("#req-status").innerHTML='<div class="err">שליחת הבקשה נכשלה: '+esc(e.message)+'</div>'; send.disabled=false; } };
+    }
     return;
   }
   app.innerHTML=`<div class="card" style="max-width:420px">
@@ -563,13 +575,39 @@ function orgSettings(body){
   ${f("venue","מקום")}${f("address","כתובת מדויקת")}${f("doorsTime","שעת התכנסות","time")}${f("startTime","תחילת הופעות","time")}
   ${f("contactName","איש קשר לשאלות")}${f("contactPhone","טלפון איש הקשר","tel")}
   ${MODE==="firebase"?"":f("adminKey","קוד מארגנים","text","מי שמקבל את הקוד יכול לערוך את הלוח ולהפעיל את מסך הבמה")}</div>
-  ${MODE==="firebase"?'<p class="muted">מארגנים נוספים: מוסיפים את כתובת המייל שלהם ב-Firebase תחת boom/adminEmails (ראו README). קישור ההרשמה: <b>'+esc(registerLink())+'</b></p>':""}
+  ${MODE==="firebase"?'<p class="muted">קישור ההרשמה: <b>'+esc(registerLink())+'</b></p>':""}
   <label>טקסט ההזמנה<textarea id="st-invitation">${esc(s.invitation)}</textarea></label>
-  <div class="row"><button class="btn primary" id="save-set">שמירה</button><span id="set-status"></span></div></div>`;
+  <div class="row"><button class="btn primary" id="save-set">שמירה</button><span id="set-status"></span></div></div>
+  ${MODE==="firebase"?'<div class="card" id="team-card"><h3>צוות המארגנים</h3><p class="muted">מי שמתחבר עם Google ומבקש הצטרפות מופיע כאן. מאושרים יכולים לערוך את הלוח, לראות הרשמות ולהפעיל את מסך הבמה.</p><div id="team-body">טוען…</div></div>':""}`;
+  if(MODE==="firebase") renderTeam();
   $("#save-set").onclick=async e=>{
     ["eventName","tagline","dateText","registrationDeadline","venue","address","doorsTime","startTime","contactName","contactPhone","adminKey","invitation"].forEach(k=>s[k]=$("#st-"+k).value.trim());
     e.target.disabled=true; try{ await saveAdmin({settings:s}); adminKey=s.adminKey; try{localStorage.setItem("boom-key",adminKey);}catch(_){} $("#set-status").innerHTML='<span class="ok">נשמר</span>'; $("#hdr-sub").textContent=s.tagline; }
     catch(err){ $("#set-status").innerHTML='<span class="err">'+esc(err.message)+'</span>'; } e.target.disabled=false; };
+}
+
+/* ---------- team (Firebase) ---------- */
+async function renderTeam(){
+  const body=$("#team-body"); if(!body) return;
+  try{
+    const [a,r]=await Promise.all([fb.ref("boom/adminEmails").get(), fb.ref("boom/adminRequests").get()]);
+    const admins=Object.keys(a.val()||{}); const reqs=Object.entries(r.val()||{});
+    const me=emailKey(fbUser&&fbUser.email);
+    body.innerHTML=`
+      ${reqs.length?`<h4 style="margin:.4rem 0">בקשות ממתינות (${reqs.length})</h4>`+reqs.map(([k,q])=>`<div class="row" style="padding:.4rem 0;border-bottom:1px solid var(--line)"><b>${esc(q.name||"")}</b> <span class="muted">${esc(q.email||k.replace(/,/g,"."))}</span>
+        <span style="margin-inline-start:auto" class="row"><button class="btn small primary" data-approve="${esc(k)}" data-email="${esc(q.email||"")}">אישור</button><button class="btn small danger" data-reject="${esc(k)}">דחייה</button></span></div>`).join("")
+       :'<p class="muted">אין בקשות ממתינות.</p>'}
+      <h4 style="margin:.8rem 0 .4rem">מאושרים (${admins.length})</h4>
+      ${admins.map(k=>`<div class="row" style="padding:.3rem 0;border-bottom:1px solid var(--line)"><span>${esc(k.replace(/,/g,"."))}</span>${k===me?'<span class="pill plain">זה אתה</span>':`<button class="btn small ghost danger" style="margin-inline-start:auto" data-remove="${esc(k)}">הסרה</button>`}</div>`).join("")}
+      <div class="row" style="margin-top:.8rem"><input id="team-add" placeholder="הוספת מייל ישירות (למשל name@gmail.com)" style="flex:1 1 220px"><button class="btn small" id="team-add-btn">הוספה</button></div>
+      <div id="team-status"></div>`;
+    const st=$("#team-status");
+    const act=async(fn)=>{ try{ await fn(); renderTeam(); }catch(e){ st.innerHTML='<div class="err">'+esc(e.message)+'</div>'; } };
+    body.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>act(async()=>{ const up={}; up["boom/adminEmails/"+b.dataset.approve]=true; up["boom/adminRequests/"+b.dataset.approve]=null; await fb.ref().update(up); }));
+    body.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>act(()=>fb.ref("boom/adminRequests/"+b.dataset.reject).remove()));
+    body.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{ if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="בטוח? לחצו שוב"; setTimeout(()=>{b.dataset.confirm="";b.textContent="הסרה";},3000); return; } act(()=>fb.ref("boom/adminEmails/"+b.dataset.remove).remove()); });
+    $("#team-add-btn").onclick=()=>{ const v=$("#team-add").value.trim(); if(!v.includes("@")) return; act(()=>fb.ref("boom/adminEmails/"+emailKey(v)).set(true)); };
+  }catch(e){ body.innerHTML='<div class="err">לא ניתן לטעון את הצוות: '+esc(e.message)+'</div>'; }
 }
 
 /* ---------- stage ---------- */

@@ -10,9 +10,20 @@
         ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
       },
       "adminEmails": {
-        ".write": false,
+        ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
         "$email": {
-          ".read": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')"
+          ".read": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')",
+          ".validate": "newData.val() === true"
+        }
+      },
+      "adminRequests": {
+        ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+        "$email": {
+          ".read": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')",
+          ".write": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')",
+          ".validate": "newData.hasChildren(['email', 'name']) && newData.child('name').val().length < 100"
         }
       },
       "registrations": {
