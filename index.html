@@ -132,7 +132,7 @@ details summary{cursor:pointer;font-weight:700}
 
 <header class="top">
   <div class="top-in">
-    <div class="logo">בום דמוקרטי <span id="hdr-sub">פסטיבל ההרכבים של בתי הספר הדמוקרטיים</span></div>
+    <div class="logo">בום <span id="hdr-sub">פסטיבל ההרכבים של בתי הספר הדמוקרטיים</span></div>
     <nav>
       <a href="#register" data-view="register">הרשמה</a>
       <a href="#organizers" data-view="organizers">מארגנים</a>
@@ -168,8 +168,17 @@ const FIREBASE_CONFIG = {
 }; */
 const API_URL = "";
 
+/* ---------- multi-event: the event id comes from ?e=<id>; default is the main festival ---------- */
+const DEFAULT_EVENT = "boom-2027";
+const EV = (()=>{ const m=location.search.match(/[?&]e=([A-Za-z0-9_-]{1,40})/); return m?m[1]:DEFAULT_EVENT; })();
+const P = path => "boom/events/"+EV+"/"+path;
+const baseUrl = ()=>location.origin+location.pathname;
+const eventUrl = (hash,ev=EV)=>baseUrl()+(ev===DEFAULT_EVENT?"":"?e="+ev)+"#"+hash;
+
 const DEFAULT_SETTINGS = {
   eventName: "בום דמוקרטי",
+  groupLabel: "בית ספר",
+  groupQuestion: "מאיזה בית ספר?",
   tagline: "פסטיבל ההרכבים של בתי הספר הדמוקרטיים",
   dateISO: "2027-04-08",
   dateText: "יום חמישי, 8.4.2027",
@@ -198,7 +207,7 @@ const SAMPLE = [
 
 /* ---------- state & backend ---------- */
 const MODE = FIREBASE_CONFIG ? "firebase" : (API_URL ? "sheets" : "demo");
-let state = {registrations:[], schedule:[], settings:{...DEFAULT_SETTINGS}, demo:MODE==="demo", loaded:false, remoteSchedule:null};
+let state = {registrations:[], schedule:[], settings:{...DEFAULT_SETTINGS}, demo:MODE==="demo", loaded:false, remoteSchedule:null, events:{}, eventExists:true};
 let adminKey = "";
 try{ adminKey = localStorage.getItem("boom-key") || ""; }catch(e){}
 
@@ -217,23 +226,27 @@ async function fbInit(){
   await new Promise(res=>{ let first=true; firebase.auth().onAuthStateChanged(async u=>{
     fbUser=u; fbIsAdmin=false;
     if(u && u.email){ try{ const s=await fb.ref("boom/adminEmails/"+emailKey(u.email)).get(); fbIsAdmin=s.val()===true; }catch(e){} }
-    if(fbIsAdmin && !fbRegsSub){ fbRegsSub=true; fb.ref("boom/registrations").on("value",s=>{ const v=s.val()||{}; state.registrations=Object.entries(v).map(([id,r])=>({...r,id})); if(state.loaded && view()!=="organizers") render(); }); }
+    if(fbIsAdmin && !fbRegsSub){ fbRegsSub=true; fb.ref(P("registrations")).on("value",s=>{ const v=s.val()||{}; state.registrations=Object.entries(v).map(([id,r])=>({...r,id})); if(state.loaded && view()!=="organizers") render(); }); }
     if(first){ first=false; res(); } else render();
   }); });
-  await new Promise(res=>fb.ref("boom/settings").on("value",s=>{ state.settings={...DEFAULT_SETTINGS,...(s.val()||{})}; $("#hdr-sub").textContent=state.settings.tagline; res(); }));
-  fb.ref("boom/schedule").on("value",s=>fbAdoptSchedule(s.val()));
+  await new Promise(res=>fb.ref(P("settings")).on("value",s=>{ const v=s.val(); state.eventExists=!!v || EV===DEFAULT_EVENT; state.settings={...DEFAULT_SETTINGS,...(v||{})}; $("#hdr-sub").textContent=state.settings.tagline; res(); }));
+  fb.ref(P("schedule")).on("value",s=>fbAdoptSchedule(s.val()));
+  fb.ref("boom/eventIndex").on("value",s=>{ state.events=s.val()||{}; });
 }
 async function fbSignIn(){ const p=new firebase.auth.GoogleAuthProvider(); try{ await firebase.auth().signInWithPopup(p); }catch(e){ await firebase.auth().signInWithRedirect(p); } }
 function cleanForFb(o){ return JSON.parse(JSON.stringify(o)); }
 
-const LS = "boom-demo-state";
+const LS = "boom-demo-"+EV;
+const LS_EVENTS = "boom-demo-events";
+function demoEvents(){ try{ return JSON.parse(localStorage.getItem(LS_EVENTS)||"{}"); }catch(e){ return {}; } }
 function demoLoad(){
   try{ const raw=localStorage.getItem(LS); if(raw){ const s=JSON.parse(raw); state.registrations=s.registrations||[]; state.schedule=s.schedule||[]; state.settings={...DEFAULT_SETTINGS,...(s.settings||{})}; return; } }catch(e){}
   state.registrations = [];
   state.schedule = [];
   demoSave();
 }
-function demoSave(){ try{ localStorage.setItem(LS, JSON.stringify({registrations:state.registrations, schedule:state.schedule, settings:state.settings})); }catch(e){} }
+function demoSave(){ try{ localStorage.setItem(LS, JSON.stringify({registrations:state.registrations, schedule:state.schedule, settings:state.settings}));
+  const ev=demoEvents(); ev[EV]={name:state.settings.eventName, dateText:state.settings.dateText}; localStorage.setItem(LS_EVENTS, JSON.stringify(ev)); state.events=ev; }catch(e){} }
 
 async function apiGet(){
   const r = await fetch(API_URL + "?action=all&t=" + Date.now(), {redirect:"follow"});
@@ -248,7 +261,7 @@ async function apiPost(body){
 }
 
 async function load(){
-  if(state.demo){ demoLoad(); state.loaded=true; return; }
+  if(state.demo){ demoLoad(); state.events=demoEvents(); state.loaded=true; return; }
   if(MODE==="firebase"){ if(!fb) await fbInit(); state.loaded=true; return; }
   const d = await apiGet();
   state.registrations = d.registrations||[];
@@ -258,15 +271,15 @@ async function load(){
 }
 async function saveRegistration(reg){
   if(state.demo){ state.registrations.push(reg); demoSave(); return; }
-  if(MODE==="firebase"){ const {id, ...data}=reg; await fb.ref("boom/registrations").push(cleanForFb(data)); return; }
+  if(MODE==="firebase"){ const {id, ...data}=reg; await fb.ref(P("registrations")).push(cleanForFb(data)); return; }
   await apiPost({action:"register", data:reg});
 }
 async function saveAdmin(patch){ // patch: {schedule?, settings?, deleteId?}
   if(MODE==="firebase"){
     const up={};
-    if(patch.settings){ const s={...patch.settings}; delete s.adminKey; up["boom/settings"]=cleanForFb(s); }
-    if(patch.schedule) up["boom/schedule"]=cleanForFb(patch.schedule);
-    if(patch.deleteId){ up["boom/registrations/"+patch.deleteId]=null; up["boom/schedule"]=cleanForFb(state.schedule.filter(s=>!s.key.startsWith(patch.deleteId+":"))); }
+    if(patch.settings){ const s={...patch.settings}; delete s.adminKey; up[P("settings")]=cleanForFb(s); up["boom/eventIndex/"+EV]={name:s.eventName||EV, dateText:s.dateText||"", dateISO:s.dateISO||""}; }
+    if(patch.schedule) up[P("schedule")]=cleanForFb(patch.schedule);
+    if(patch.deleteId){ up[P("registrations/"+patch.deleteId)]=null; up[P("schedule")]=cleanForFb(state.schedule.filter(s=>!s.key.startsWith(patch.deleteId+":"))); }
     await fb.ref().update(up); return;
   }
   if(state.demo){
@@ -276,6 +289,34 @@ async function saveAdmin(patch){ // patch: {schedule?, settings?, deleteId?}
     demoSave(); return;
   }
   await apiPost({action:"admin", key:adminKey, ...patch});
+}
+
+/* ---------- events ---------- */
+function slugify(name){ const t=String(name).toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g,"-").replace(/^-+|-+$/g,""); const latin=t.replace(/[\u05d0-\u05ea]/g,""); return (latin.replace(/^-+|-+$/g,"")||"event")+"-"+Date.now().toString(36).slice(-4); }
+async function createEvent(name, id){
+  id=(id||slugify(name)).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40) || slugify(name);
+  const settings={...DEFAULT_SETTINGS, eventName:name, tagline:"", dateText:"", dateISO:"", registrationDeadline:"", invitation:"", groupLabel:"כיתה / קבוצה", groupQuestion:"מאיזו כיתה או קבוצה אתם?"};
+  delete settings.adminKey;
+  if(MODE==="firebase"){ const up={}; up["boom/events/"+id+"/settings"]=cleanForFb(settings); up["boom/eventIndex/"+id]={name, dateText:"", dateISO:""}; await fb.ref().update(up); }
+  else { try{ localStorage.setItem("boom-demo-"+id, JSON.stringify({registrations:[], schedule:[], settings:{...settings, adminKey:state.settings.adminKey}})); const ev=demoEvents(); ev[id]={name, dateText:""}; localStorage.setItem(LS_EVENTS, JSON.stringify(ev)); }catch(e){} }
+  return id;
+}
+function eventBar(){
+  if(MODE==="sheets") return "";
+  const list=Object.entries(state.events||{}); if(!list.find(([k])=>k===EV)) list.unshift([EV,{name:state.settings.eventName}]);
+  return `<div class="row" style="margin-bottom:.4rem"><span class="eyebrow">אירוע</span>
+    <select id="ev-select" style="width:auto;min-width:12rem">${list.map(([k,v])=>`<option value="${esc(k)}" ${k===EV?"selected":""}>${esc(v.name||k)}${v.dateText?" · "+esc(v.dateText):""}</option>`).join("")}</select>
+    <button class="btn small" id="ev-new">+ אירוע חדש</button></div>
+    <div id="ev-new-box" class="card hidden" style="margin-bottom:.8rem;padding:.9rem"><div class="row"><input id="ev-name" placeholder="שם האירוע, למשל: פסטיבל פורים 2027" style="flex:1 1 220px"><button class="btn primary small" id="ev-create">יצירה</button><button class="btn ghost small" id="ev-cancel">ביטול</button></div><p class="muted" style="margin-top:.4rem">האירוע החדש מקבל קישור הרשמה משלו, הרשמות ולוח נפרדים, ואותו צוות מארגנים. אחרי היצירה ממלאים את פרטי האירוע.</p><div id="ev-status"></div></div>`;
+}
+function wireEventBar(){
+  const sel=$("#ev-select"); if(!sel) return;
+  sel.onchange=()=>{ location.href=eventUrl("organizers", sel.value); };
+  $("#ev-new").onclick=()=>$("#ev-new-box").classList.toggle("hidden");
+  $("#ev-cancel").onclick=()=>$("#ev-new-box").classList.add("hidden");
+  $("#ev-create").onclick=async e=>{ const name=$("#ev-name").value.trim(); if(!name) return; e.target.disabled=true;
+    try{ const id=await createEvent(name); location.href=eventUrl("organizers", id)+"&tab=settings"; }
+    catch(err){ $("#ev-status").innerHTML='<div class="err">'+esc(err.message)+'</div>'; e.target.disabled=false; } };
 }
 
 /* ---------- helpers ---------- */
@@ -297,7 +338,7 @@ function computeTimes(){
 }
 function isAdmin(){ return MODE==="firebase" ? fbIsAdmin : (adminKey && adminKey===state.settings.adminKey); }
 function setMode(){ $("#mode-line").textContent = state.demo ? "מצב הדגמה – הנתונים נשמרים רק בדפדפן הזה. חברו Firebase או Apps Script כדי לשתף בין כולם." : ""; }
-function registerLink(){ return location.href.split("#")[0]+"#register"; }
+function registerLink(){ return eventUrl("register"); }
 async function copy(text, btn){
   try{ await navigator.clipboard.writeText(text); }catch(e){
     const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove();
@@ -317,7 +358,8 @@ async function render(){
   const app=$("#app");
   if(!state.loaded){ app.innerHTML='<p class="muted">טוען…</p>'; try{ await load(); }catch(e){ app.innerHTML='<div class="err">לא הצלחתי להתחבר לשרת ('+esc(e.message)+'). בדקו את כתובת ה-API.</div>'; return; } }
   setMode();
-  $("#hdr-sub").textContent = state.settings.tagline;
+  $("#hdr-sub").textContent = state.settings.tagline || state.settings.eventName;
+  if(!state.eventExists && !isAdmin()){ app.innerHTML='<div class="card"><div class="err">האירוע "'+esc(EV)+'" לא נמצא. בדקו את הקישור שקיבלתם.</div><div class="row"><a class="btn" href="'+esc(eventUrl("register",DEFAULT_EVENT))+'">לאירוע הראשי</a></div></div>'; return; }
   clearInterval(pollTimer);
   if(v==="register") renderRegister(app);
   else if(!isAdmin()) renderGate(app, v);
@@ -375,11 +417,11 @@ function inviteBlock(){
 function renderRegister(app){
   const ens=allEnsembles(); const schools=new Set(state.registrations.map(r=>r.school));
   app.innerHTML=`
-  <div class="card">${inviteBlock()}${(MODE!=="firebase"||isAdmin())?`<hr><p class="muted">נרשמו עד כה <b>${ens.length}</b> הרכבים מ-<b>${schools.size}</b> בתי ספר.</p>`:""}</div>
+  <div class="card">${inviteBlock()}${(MODE!=="firebase"||isAdmin())?`<hr><p class="muted">נרשמו עד כה <b>${ens.length}</b> הרכבים מ-<b>${schools.size}</b> ${esc(state.settings.groupLabel||"בית ספר")}.</p>`:""}</div>
   <form class="card" id="regform">
     <h2>רישום הרכבים</h2>
     <div class="grid2">
-      <label>מאיזה בית ספר?<input name="school" required list="schools"></label>
+      <label>${esc(state.settings.groupQuestion||"מאיזה בית ספר?")}<input name="school" required list="schools"></label>
       <datalist id="schools">${[...schools].map(s=>`<option value="${esc(s)}">`).join("")}</datalist>
       <label>כמה הרכבים מגיעים?<select name="count" id="count">${[1,2,3,4,5,6].map(n=>`<option value="${n}">${n}</option>`).join("")}</select></label>
       <label>שם איש הקשר<input name="contact" required></label>
@@ -412,14 +454,15 @@ function renderRegister(app){
 }
 
 /* ---------- organizers ---------- */
-let orgTab="schedule";
-function renderOrganizers(app){
+let orgTab=(location.search.match(/[?&]tab=(\w+)/)||[])[1]||"schedule";
+function renderOrganizers(app){ const GL=state.settings.groupLabel||"בית ספר";
   const ens=allEnsembles(); const schools=new Set(state.registrations.map(r=>r.school));
   const endT=computeTimes();
   const scheduled=new Set(state.schedule.map(s=>s.key)); const waiting=ens.filter(e=>!scheduled.has(e.key));
   app.innerHTML=`
+  ${eventBar()}
   <div class="grid3">
-    <div class="tile"><span class="muted">בתי ספר</span><b>${schools.size}</b></div>
+    <div class="tile"><span class="muted">${esc(GL)}</span><b>${schools.size}</b></div>
     <div class="tile"><span class="muted">הרכבים רשומים</span><b>${ens.length}</b></div>
     <div class="tile"><span class="muted">משובצים בלוח</span><b>${state.schedule.length}<span class="muted" style="font-size:1rem"> / ${ens.length}</span></b></div>
     <div class="tile"><span class="muted">סיום משוער</span><b>${state.schedule.length?endT:"—"}</b></div>
@@ -435,6 +478,7 @@ function renderOrganizers(app){
   </div>
   <div id="org-body"></div>`;
   app.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{orgTab=b.dataset.tab; renderOrganizers(app);});
+  wireEventBar();
   $("#copy-link").onclick=e=>copy(registerLink(), e.target);
   $("#logout").onclick=()=>{ if(MODE==="firebase"){ firebase.auth().signOut(); return; } adminKey=""; try{localStorage.removeItem("boom-key");}catch(e){} render(); };
   const body=$("#org-body");
@@ -503,14 +547,14 @@ function orgSchedule(body, waiting){
     try{ await saveAdmin({schedule:state.schedule, settings:state.settings}); $("#sched-status").innerHTML='<div class="ok">הלוח נשמר.</div>'; }
     catch(err){ $("#sched-status").innerHTML='<div class="err">השמירה נכשלה: '+esc(err.message)+'</div>'; } e.target.disabled=false; };
   $("#export").onclick=()=>{ computeTimes();
-    const rows=[["#","שעה","הרכב","בית ספר","כלים","מלווה","טלפון","להצגה","דקות"]];
+    const rows=[["#","שעה","הרכב",state.settings.groupLabel||"בית ספר","כלים","מלווה","טלפון","להצגה","דקות"]];
     state.schedule.forEach((sl,i)=>{ const e=ensByKey(sl.key); if(e) rows.push([i+1,sl.time,e.name,e.reg.school,e.instruments,e.reg.chaperone,e.reg.phone,sl.intro||"",sl.dur||s.slotMin]); });
-    exportCsv("boom-schedule.csv", rows, $("#sched-status")); };
+    exportCsv(EV+"-schedule.csv", rows, $("#sched-status")); };
   draw();
 }
 
 function orgRegs(body){
-  body.innerHTML=`<div class="card regs"><div class="tablewrap"><table><thead><tr><th>בית ספר</th><th>איש קשר</th><th>נייד</th><th>מלווה</th><th>הרכבים</th><th>הערות</th><th>נרשם</th><th></th></tr></thead><tbody>
+  body.innerHTML=`<div class="card regs"><div class="tablewrap"><table><thead><tr><th>${esc(state.settings.groupLabel||"בית ספר")}</th><th>איש קשר</th><th>נייד</th><th>מלווה</th><th>הרכבים</th><th>הערות</th><th>נרשם</th><th></th></tr></thead><tbody>
   ${state.registrations.map(r=>`<tr><td><b>${esc(r.school)}</b></td><td data-l="איש קשר">${esc(r.contact)}</td><td class="num" data-l="נייד">${esc(r.phone)}</td><td data-l="מלווה">${esc(r.chaperone)}</td>
     <td>${(r.ensembles||[]).map((e,i)=>`<div><b>${esc(e.name||("הרכב "+(i+1)))}</b>: ${esc(e.instruments)}</div>`).join("")}</td>
     <td>${r.notes?esc(r.notes):""}</td><td class="num muted" data-l="נרשם">${new Date(r.ts).toLocaleDateString("he-IL")}</td>
@@ -520,9 +564,9 @@ function orgRegs(body){
   body.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
     if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="בטוח? לחצו שוב"; setTimeout(()=>{b.dataset.confirm="";b.textContent="מחיקה";},3000); return; }
     try{ await saveAdmin({deleteId:b.dataset.del}); if(!state.demo) await load(); renderOrganizers($("#app")); }catch(err){ $("#reg-del-status").innerHTML='<div class="err">'+esc(err.message)+'</div>'; } });
-  $("#export-regs").onclick=()=>{ const rows=[["בית ספר","איש קשר","נייד","מלווה","מס' הרכבים","הרכב","כלים","הערות"]];
+  $("#export-regs").onclick=()=>{ const rows=[[state.settings.groupLabel||"בית ספר","איש קשר","נייד","מלווה","מס' הרכבים","הרכב","כלים","הערות"]];
     state.registrations.forEach(r=>(r.ensembles||[]).forEach((e,i)=>rows.push([r.school,r.contact,r.phone,r.chaperone,r.ensembles.length,e.name||("הרכב "+(i+1)),e.instruments,r.notes])));
-    exportCsv("boom-registrations.csv", rows, $("#reg-del-status")); };
+    exportCsv(EV+"-registrations.csv", rows, $("#reg-del-status")); };
 }
 
 /* CSV export that works on phones too: share sheet where available, download on desktop,
@@ -554,7 +598,7 @@ function messages(){
   const sched=state.schedule.map((sl,i)=>{const e=ensByKey(sl.key); return e?`${sl.time} – ${e.name} (${e.reg.school})`:"";}).filter(Boolean).join("\n");
   return [
    {title:"הזמנה לבתי הספר", text:`🥁 *${s.eventName}* – ${s.tagline}\n\n${s.invitation}\n\n📅 ${s.dateText}\n📍 ${s.venue}, ${s.address}\n🕔 התכנסות ${s.doorsTime}, תחילת הופעות ${s.startTime}\n\nהרשמה קצרה (2 דקות) בקישור:\n${link}\n\nנא להירשם עד ${s.registrationDeadline}.${s.contactName?`\nלשאלות: ${s.contactName}${s.contactPhone?" "+s.contactPhone:""}`:""}`},
-   {title:"תזכורת לפני סגירת ההרשמה", text:`תזכורת חברים 🎶\nההרשמה ל-*${s.eventName}* (${s.dateText}) נסגרת ב-${s.registrationDeadline}.\nמי שעוד לא רשם את ההרכבים של בית הספר – זה הרגע:\n${link}\n\nעד עכשיו נרשמו ${allEnsembles().length} הרכבים מ-${new Set(state.registrations.map(r=>r.school)).size} בתי ספר 💥`},
+   {title:"תזכורת לפני סגירת ההרשמה", text:`תזכורת חברים 🎶\nההרשמה ל-*${s.eventName}* (${s.dateText}) נסגרת ב-${s.registrationDeadline}.\nמי שעוד לא רשם את ההרכבים – זה הרגע:\n${link}\n\nעד עכשיו נרשמו ${allEnsembles().length} הרכבים מ-${new Set(state.registrations.map(r=>r.school)).size} ${s.groupLabel||"בתי ספר"} 💥`},
    {title:"לוח ההופעות לאנשי הקשר", text:`*${s.eventName} – לוח ההופעות* 🎤\n${s.dateText}, ${s.venue}\n${s.address}\n\nהתכנסות וסאונד-צ'ק: ${s.doorsTime}\nתחילת הופעות: ${s.startTime}\n\n${sched||"(הלוח עדיין לא נבנה)"}\n\nבקשה: כל הרכב מוכן ליד הבמה הרכב אחד לפני תורו. ${s.slotMin} דקות להרכב כולל עלייה וירידה.${s.contactName?`\nביום האירוע: ${s.contactName}${s.contactPhone?" "+s.contactPhone:""}`:""}`},
    {title:"הודעה ביום האירוע", text:`בוקר טוב לכולם! היום *${s.eventName}* 💥\n📍 ${s.venue}, ${s.address}\n🕔 התכנסות ${s.doorsTime}, מתחילים ב-${s.startTime}\n\nמביאים: כלים, כבלים, ומצב רוח. מגברים, תופים וקלידים ממתינים על הבמה.\nמלווים – נא להגיע עם הנוער ולהישאר עד סיום ההופעה של בית הספר.\nנתראה! 🎶`}
   ];
@@ -574,14 +618,16 @@ function orgSettings(body){
   <div class="grid2">${f("eventName","שם האירוע")}${f("tagline","כותרת משנה")}${f("dateText","תאריך (כפי שיוצג)")}${f("registrationDeadline","מועד אחרון להרשמה")}
   ${f("venue","מקום")}${f("address","כתובת מדויקת")}${f("doorsTime","שעת התכנסות","time")}${f("startTime","תחילת הופעות","time")}
   ${f("contactName","איש קשר לשאלות")}${f("contactPhone","טלפון איש הקשר","tel")}
+  ${f("groupLabel","איך קוראים לקבוצה הנרשמת","text","למשל: בית ספר / כיתה / קבוצה")}${f("groupQuestion","השאלה בטופס","text","למשל: מאיזה בית ספר? / מאיזו כיתה?")}
   ${MODE==="firebase"?"":f("adminKey","קוד מארגנים","text","מי שמקבל את הקוד יכול לערוך את הלוח ולהפעיל את מסך הבמה")}</div>
-  ${MODE==="firebase"?'<p class="muted">קישור ההרשמה: <b>'+esc(registerLink())+'</b></p>':""}
+  <p class="muted">קישור ההרשמה לאירוע הזה: <b>${esc(registerLink())}</b> <button class="btn small" id="st-copy-link">העתקה</button></p>
   <label>טקסט ההזמנה<textarea id="st-invitation">${esc(s.invitation)}</textarea></label>
   <div class="row"><button class="btn primary" id="save-set">שמירה</button><span id="set-status"></span></div></div>
-  ${MODE==="firebase"?'<div class="card" id="team-card"><h3>צוות המארגנים</h3><p class="muted">מי שמתחבר עם Google ומבקש הצטרפות מופיע כאן. מאושרים יכולים לערוך את הלוח, לראות הרשמות ולהפעיל את מסך הבמה.</p><div id="team-body">טוען…</div></div>':""}`;
+  ${MODE==="firebase"?'<div class="card" id="team-card"><h3>צוות המארגנים</h3><p class="muted">הצוות משותף לכל האירועים. מי שמתחבר עם Google ומבקש הצטרפות מופיע כאן. מאושרים יכולים לערוך את הלוח, לראות הרשמות ולהפעיל את מסך הבמה.</p><div id="team-body">טוען…</div></div>':""}`;
   if(MODE==="firebase") renderTeam();
+  $("#st-copy-link").onclick=e=>copy(registerLink(), e.target);
   $("#save-set").onclick=async e=>{
-    ["eventName","tagline","dateText","registrationDeadline","venue","address","doorsTime","startTime","contactName","contactPhone","adminKey","invitation"].forEach(k=>s[k]=$("#st-"+k).value.trim());
+    ["eventName","tagline","dateText","registrationDeadline","venue","address","doorsTime","startTime","contactName","contactPhone","adminKey","groupLabel","groupQuestion","invitation"].forEach(k=>{ const el=$("#st-"+k); if(el) s[k]=el.value.trim(); });
     e.target.disabled=true; try{ await saveAdmin({settings:s}); adminKey=s.adminKey; try{localStorage.setItem("boom-key",adminKey);}catch(_){} $("#set-status").innerHTML='<span class="ok">נשמר</span>'; $("#hdr-sub").textContent=s.tagline; }
     catch(err){ $("#set-status").innerHTML='<span class="err">'+esc(err.message)+'</span>'; } e.target.disabled=false; };
 }
@@ -633,7 +679,7 @@ function renderStage(app){
     ${next.sl.intro?`<div class="muted">להצגה: ${esc(next.sl.intro)}</div>`:""}
     ${now?`<div class="row"><button class="btn bigbtn" id="start">להעלות עכשיו לבמה ▶</button></div>`:""}</div>`:""}
   ${after?`<div class="card" style="padding:.9rem 1.2rem"><span class="eyebrow">אחר כך · ${after.sl.time}</span> <b>${esc(after.e.name)}</b> · ${esc(after.e.reg.school)} · מלווה ${esc(after.e.reg.chaperone)}</div>`:""}
-  <div class="card"><h3>הלוח המלא</h3><div class="tablewrap"><table><thead><tr><th>שעה</th><th>הרכב</th><th>בית ספר</th><th>כלים</th><th>מלווה</th><th>מצב</th><th></th></tr></thead><tbody>
+  <div class="card"><h3>הלוח המלא</h3><div class="tablewrap"><table><thead><tr><th>שעה</th><th>הרכב</th><th>${esc(state.settings.groupLabel||"בית ספר")}</th><th>כלים</th><th>מלווה</th><th>מצב</th><th></th></tr></thead><tbody>
   ${state.schedule.map((sl,i)=>{const e=ensByKey(sl.key); if(!e) return ""; const st=sl.status||"pending";
     return `<tr><td class="num">${sl.time}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.reg.school)}</td><td>${esc(e.instruments)}</td><td>${esc(e.reg.chaperone)}</td>
     <td>${st==="onstage"?'<span class="pill live">על הבמה</span>':st==="done"?'<span class="pill good">הופיעו</span>':'<span class="pill warn">ממתינים</span>'}</td>

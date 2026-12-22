@@ -1,13 +1,29 @@
 {
   "rules": {
     "boom": {
-      "settings": {
+      "eventIndex": {
         ".read": true,
         ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
       },
-      "schedule": {
-        ".read": true,
-        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
+      "events": {
+        "$ev": {
+          "settings": {
+            ".read": true,
+            ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
+          },
+          "schedule": {
+            ".read": true,
+            ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true"
+          },
+          "registrations": {
+            ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+            ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
+            "$id": {
+              ".write": "!data.exists() && newData.hasChildren(['school', 'contact', 'phone', 'ensembles'])",
+              ".validate": "newData.child('school').isString() && newData.child('school').val().length < 200 && newData.child('contact').isString() && newData.child('phone').isString() && newData.child('phone').val().length < 40"
+            }
+          }
+        }
       },
       "adminEmails": {
         ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
@@ -24,14 +40,6 @@
           ".read": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')",
           ".write": "auth != null && auth.token.email != null && $email === auth.token.email.toLowerCase().replace('.', ',')",
           ".validate": "newData.hasChildren(['email', 'name']) && newData.child('name').val().length < 100"
-        }
-      },
-      "registrations": {
-        ".read": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
-        ".write": "auth != null && auth.token.email != null && root.child('boom/adminEmails').child(auth.token.email.toLowerCase().replace('.', ',')).val() === true",
-        "$id": {
-          ".write": "!data.exists() && newData.hasChildren(['school', 'contact', 'phone', 'ensembles'])",
-          ".validate": "newData.child('school').isString() && newData.child('school').val().length < 200 && newData.child('contact').isString() && newData.child('phone').isString() && newData.child('phone').val().length < 40"
         }
       }
     }
