@@ -90,6 +90,8 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 
 /* tables */
 .tablewrap{overflow-x:auto}
+.tablewrap table{min-width:720px}
+@media (max-width:700px){.regs .tablewrap table{min-width:0}.regs table,.regs tbody,.regs tr,.regs td{display:block}.regs thead{display:none}.regs tr{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin-bottom:.6rem;background:var(--surface)}.regs td{border:0;padding:.15rem 0}.regs td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:.8rem}}
 table{border-collapse:collapse;width:100%;font-size:.92rem}
 th,td{text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.8rem;color:var(--muted);font-weight:700;white-space:nowrap}
@@ -149,7 +151,15 @@ details summary{cursor:pointer;font-weight:700}
    2) Google Apps Script: השאירו FIREBASE_CONFIG = null והדביקו כתובת Web App ב-API_URL.
    כל עוד שניהם ריקים, הכלי עובד במצב הדגמה (localStorage) עם נתוני דוגמה.
    ============================================================ */
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBTrqpOhC-gohml7YO-8QNrOZCfhpRCs5w",
+  authDomain: "boom-democrati-27.firebaseapp.com",
+  databaseURL: "https://boom-democrati-27-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "boom-democrati-27",
+  storageBucket: "boom-democrati-27.firebasestorage.app",
+  messagingSenderId: "40131877787",
+  appId: "1:40131877787:web:74c8abc09478b827d99f3e"
+};
 /* לדוגמה:
 const FIREBASE_CONFIG = {
   apiKey: "AIza...", authDomain: "boom-festival.firebaseapp.com",
@@ -219,7 +229,7 @@ function cleanForFb(o){ return JSON.parse(JSON.stringify(o)); }
 const LS = "boom-demo-state";
 function demoLoad(){
   try{ const raw=localStorage.getItem(LS); if(raw){ const s=JSON.parse(raw); state.registrations=s.registrations||[]; state.schedule=s.schedule||[]; state.settings={...DEFAULT_SETTINGS,...(s.settings||{})}; return; } }catch(e){}
-  state.registrations = JSON.parse(JSON.stringify(SAMPLE));
+  state.registrations = [];
   state.schedule = [];
   demoSave();
 }
@@ -483,16 +493,15 @@ function orgSchedule(body, waiting){
   $("#export").onclick=()=>{ computeTimes();
     const rows=[["#","שעה","הרכב","בית ספר","כלים","מלווה","טלפון","להצגה","דקות"]];
     state.schedule.forEach((sl,i)=>{ const e=ensByKey(sl.key); if(e) rows.push([i+1,sl.time,e.name,e.reg.school,e.instruments,e.reg.chaperone,e.reg.phone,sl.intro||"",sl.dur||s.slotMin]); });
-    const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
-    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download="boom-schedule.csv"; a.click(); };
+    exportCsv("boom-schedule.csv", rows, $("#sched-status")); };
   draw();
 }
 
 function orgRegs(body){
-  body.innerHTML=`<div class="card"><div class="tablewrap"><table><thead><tr><th>בית ספר</th><th>איש קשר</th><th>נייד</th><th>מלווה</th><th>הרכבים</th><th>הערות</th><th>נרשם</th><th></th></tr></thead><tbody>
-  ${state.registrations.map(r=>`<tr><td><b>${esc(r.school)}</b></td><td>${esc(r.contact)}</td><td class="num">${esc(r.phone)}</td><td>${esc(r.chaperone)}</td>
+  body.innerHTML=`<div class="card regs"><div class="tablewrap"><table><thead><tr><th>בית ספר</th><th>איש קשר</th><th>נייד</th><th>מלווה</th><th>הרכבים</th><th>הערות</th><th>נרשם</th><th></th></tr></thead><tbody>
+  ${state.registrations.map(r=>`<tr><td><b>${esc(r.school)}</b></td><td data-l="איש קשר">${esc(r.contact)}</td><td class="num" data-l="נייד">${esc(r.phone)}</td><td data-l="מלווה">${esc(r.chaperone)}</td>
     <td>${(r.ensembles||[]).map((e,i)=>`<div><b>${esc(e.name||("הרכב "+(i+1)))}</b>: ${esc(e.instruments)}</div>`).join("")}</td>
-    <td>${esc(r.notes)}</td><td class="num muted">${new Date(r.ts).toLocaleDateString("he-IL")}</td>
+    <td>${r.notes?esc(r.notes):""}</td><td class="num muted" data-l="נרשם">${new Date(r.ts).toLocaleDateString("he-IL")}</td>
     <td><button class="btn small danger" data-del="${esc(r.id)}">מחיקה</button></td></tr>`).join("") || '<tr><td colspan="8" class="muted">אין הרשמות עדיין.</td></tr>'}
   </tbody></table></div><div id="reg-del-status"></div>
   <button class="btn" id="export-regs">ייצוא כל ההרשמות ל-CSV</button></div>`;
@@ -501,8 +510,31 @@ function orgRegs(body){
     try{ await saveAdmin({deleteId:b.dataset.del}); if(!state.demo) await load(); renderOrganizers($("#app")); }catch(err){ $("#reg-del-status").innerHTML='<div class="err">'+esc(err.message)+'</div>'; } });
   $("#export-regs").onclick=()=>{ const rows=[["בית ספר","איש קשר","נייד","מלווה","מס' הרכבים","הרכב","כלים","הערות"]];
     state.registrations.forEach(r=>(r.ensembles||[]).forEach((e,i)=>rows.push([r.school,r.contact,r.phone,r.chaperone,r.ensembles.length,e.name||("הרכב "+(i+1)),e.instruments,r.notes])));
-    const csv="﻿"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
-    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download="boom-registrations.csv"; a.click(); };
+    exportCsv("boom-registrations.csv", rows, $("#reg-del-status")); };
+}
+
+/* CSV export that works on phones too: share sheet where available, download on desktop,
+   and always a copy/preview fallback (iOS Safari and in-app browsers often save blank files). */
+async function exportCsv(filename, rows, statusEl){
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+  const n=rows.length-1;
+  if(statusEl) statusEl.innerHTML="";
+  if(n===0){ if(statusEl) statusEl.innerHTML='<div class="notice">אין שורות לייצוא – הרשימה ריקה.</div>'; return; }
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  try{
+    const file=new File([blob],filename,{type:"text/csv"});
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:filename}); return; }
+  }catch(e){ if(e && e.name==="AbortError") return; }
+  try{
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=filename; a.style.display="none";
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},2000);
+  }catch(e){}
+  if(statusEl){
+    statusEl.innerHTML=`<div class="card" style="margin-top:.6rem"><div class="row"><b>${n} שורות</b><span class="muted">אם הקובץ ירד ריק – העתיקו מכאן והדביקו לגיליון:</span>
+      <button class="btn small" id="csv-copy">העתקת הטבלה</button></div><textarea id="csv-text" readonly style="min-height:160px;direction:ltr;font-family:monospace;font-size:.8rem"></textarea></div>`;
+    $("#csv-text").value=csv.slice(1).replace(/\r\n/g,"\n");
+    $("#csv-copy").onclick=e=>copy(csv.slice(1).replace(/\r\n/g,"\n").replace(/"/g,"").replace(/,/g,"\t"), e.target);
+  }
 }
 
 function messages(){
